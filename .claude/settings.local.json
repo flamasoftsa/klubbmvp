@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "WebFetch(domain:basic-new-61546270.figma.site)",
+      "mcp__a56c687d-80c2-4a51-94f4-86f8eadb4c23__get_design_context",
+      "mcp__a56c687d-80c2-4a51-94f4-86f8eadb4c23__whoami",
+      "Bash(mkdir -p /Users/mpinto15/Documents/klubbmvp/admin-panel/src/app/login *)",
+      "Bash(npx tsc *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3001)"
+    ]
+  }
+}
