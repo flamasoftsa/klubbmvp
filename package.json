@@ -2,6 +2,9 @@
   "name": "klubb",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "concurrently -n \"web,admin,organizer,validator\" -c \"cyan,yellow,green,magenta\" \"next dev -p 3000\" \"npm run dev --prefix admin-panel\" \"npm run dev --prefix organizer-panel\" \"npm run dev --prefix validator\"",
     "dev:web": "next dev -p 3000",
@@ -13,7 +16,8 @@
     "build:organizer": "npm run build --prefix organizer-panel",
     "build:validator": "npm run build --prefix validator",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.1",
@@ -38,6 +42,7 @@
     "tailwind-merge": "^2.4.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20.14.11",
     "@types/pdfkit": "^0.17.6",

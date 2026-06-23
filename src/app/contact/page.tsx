@@ -8,7 +8,6 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Redirect to WhatsApp with the message
     const text = encodeURIComponent(
       `Hola! Mi nombre es ${form.name} (${form.email}).\n\nRol: ${form.role}\n\n${form.message}`
     );
@@ -29,16 +28,28 @@ export default function ContactPage() {
           <span className="text-white/20">Del Equipo</span>
         </h1>
         <p className="text-xs font-medium text-white/40 tracking-widest uppercase mb-20 max-w-md">
-          Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod.
+          Únete a la comunidad que está redefiniendo la vida nocturna en Ecuador.
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
           {/* Left: reasons */}
           <div className="space-y-12">
             {[
-              { n: "01", title: "Lorem ipsum", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna." },
-              { n: "02", title: "Lorem ipsum", desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat." },
-              { n: "03", title: "Lorem ipsum", desc: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur." },
+              {
+                n: "01",
+                title: "Organizadores",
+                desc: "¿Tienes un evento, fiesta o experiencia que compartir? Súmate a Klubb y llega a miles de personas que buscan vivir la noche al máximo.",
+              },
+              {
+                n: "02",
+                title: "Artistas & DJs",
+                desc: "Conecta con los mejores eventos de la escena. Muestra tu trabajo, expande tu audiencia y colabora con organizadores top del país.",
+              },
+              {
+                n: "03",
+                title: "Staff & Promotores",
+                desc: "¿Quieres ser parte de la operación? Buscamos personas apasionadas por la música y los eventos para crecer junto a nosotros.",
+              },
             ].map((item) => (
               <div key={item.n} className="flex gap-6 group">
                 <span className="text-[10px] font-black text-[#fcee21] tracking-widest shrink-0 mt-1">
@@ -72,8 +83,8 @@ export default function ContactPage() {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {[
-                { label: "Nombre completo", key: "name", type: "text", placeholder: "Lorem Ipsum" },
-                { label: "Correo electrónico", key: "email", type: "email", placeholder: "lorem@ipsum.com" },
+                { label: "Nombre completo", key: "name", type: "text", placeholder: "Tu nombre" },
+                { label: "Correo electrónico", key: "email", type: "email", placeholder: "tu@email.com" },
                 { label: "¿Qué rol te interesa?", key: "role", type: "text", placeholder: "Organizador, Artista, Staff..." },
               ].map((field) => (
                 <div key={field.key} className="flex flex-col gap-1.5">
@@ -97,7 +108,7 @@ export default function ContactPage() {
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="Lorem ipsum dolor sit amet..."
+                  placeholder="Cuéntanos más sobre ti y lo que buscas..."
                   value={form.message}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                   required

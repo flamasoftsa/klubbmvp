@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 import * as jwt from "jsonwebtoken";
 
 interface JwtPayload {
@@ -30,6 +31,12 @@ async function verifyAccess(req: NextRequest): Promise<
   }
 
   const organizerId: string | null = userDoc.data()?.organizerId ?? null;
+  if (role === "validator" && !organizerId) {
+    return NextResponse.json(
+      { error: "Validador sin organizador asignado." },
+      { status: 403 }
+    );
+  }
   return { uid, role, organizerId };
 }
 
@@ -67,7 +74,7 @@ export async function POST(req: NextRequest) {
     // ── Organizer scope check ───────────────────────────────────────────
     // Validators are scoped to their organizer's events.
     // Admins bypass this check.
-    if (role === "validator" && organizerId) {
+    if (role === "validator") {
       const eventId = data.eventId as string | undefined;
       if (!eventId) {
         return NextResponse.json({ error: "Ticket sin evento asociado." }, { status: 400 });
@@ -100,33 +107,51 @@ export async function PATCH(req: NextRequest) {
   const access = await verifyAccess(req);
   if (access instanceof NextResponse) return access;
 
-  const { role, organizerId } = access;
+  const { uid, role, organizerId } = access;
 
   try {
     const { ticketId } = await req.json();
     if (!ticketId) return NextResponse.json({ error: "ticketId requerido." }, { status: 400 });
 
-    const snap = await adminDb.collection("tickets").doc(ticketId).get();
-    if (!snap.exists) return NextResponse.json({ error: "Ticket no encontrado." }, { status: 404 });
-    if (snap.data()?.used) return NextResponse.json({ error: "Ya fue utilizado." }, { status: 409 });
+    const ticketRef = adminDb.collection("tickets").doc(ticketId);
+    await adminDb.runTransaction(async (transaction) => {
+      const ticketSnap = await transaction.get(ticketRef);
+      if (!ticketSnap.exists) throw new Error("Ticket no encontrado.");
+      if (ticketSnap.data()?.used) throw new Error("Ya fue utilizado.");
 
-    // ── Organizer scope check ───────────────────────────────────────────
-    if (role === "validator" && organizerId) {
-      const eventId = snap.data()?.eventId as string | undefined;
-      if (eventId) {
-        const eventSnap = await adminDb.collection("events").doc(eventId).get();
-        const eventOrganizerId = eventSnap.data()?.organizerId as string | undefined;
-        if (eventOrganizerId !== organizerId) {
-          return NextResponse.json({ error: "Este ticket no pertenece a tus eventos." }, { status: 403 });
+      if (role === "validator") {
+        const eventId = ticketSnap.data()?.eventId as string | undefined;
+        if (!eventId) throw new Error("Ticket sin evento asociado.");
+
+        const eventRef = adminDb.collection("events").doc(eventId);
+        const eventSnap = await transaction.get(eventRef);
+        if (!eventSnap.exists) throw new Error("Evento del ticket no encontrado.");
+        if (eventSnap.data()?.organizerId !== organizerId) {
+          throw new Error("Este ticket no pertenece a tus eventos.");
         }
       }
-    }
-    // ────────────────────────────────────────────────────────────────────
 
-    await adminDb.collection("tickets").doc(ticketId).update({ used: true });
+      transaction.update(ticketRef, {
+        used: true,
+        usedAt: FieldValue.serverTimestamp(),
+        usedBy: uid,
+      });
+    });
+
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch (err: unknown) {
     console.error(err);
-    return NextResponse.json({ error: "Error interno." }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Error interno.";
+    const statuses: Record<string, number> = {
+      "Ticket no encontrado.": 404,
+      "Ya fue utilizado.": 409,
+      "Ticket sin evento asociado.": 400,
+      "Evento del ticket no encontrado.": 404,
+      "Este ticket no pertenece a tus eventos.": 403,
+    };
+    return NextResponse.json(
+      { error: statuses[message] ? message : "Error interno." },
+      { status: statuses[message] ?? 500 }
+    );
   }
 }

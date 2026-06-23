@@ -54,7 +54,7 @@ export async function sendTicketEmail(params: SendTicketEmailParams): Promise<vo
       (id, i) =>
         `<tr>
           <td style="padding:8px 12px;border-bottom:1px solid #1f1f1f;color:#ccc;font-size:13px;">Ticket #${i + 1}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #1f1f1f;color:#a78bfa;font-size:12px;font-family:monospace;">${id}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #1f1f1f;color:#fcee21;font-size:12px;font-family:monospace;">${id}</td>
         </tr>`
     )
     .join("");
@@ -74,14 +74,14 @@ export async function sendTicketEmail(params: SendTicketEmailParams): Promise<vo
         <p style="margin:0 0 28px;color:#888;font-size:14px;">Hola ${holderName}, tus tickets están listos.</p>
 
         <div style="background:#1a1a1a;border-radius:12px;border:1px solid #272727;padding:20px;margin-bottom:24px;">
-          <p style="margin:0 0 12px;color:#a78bfa;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Evento</p>
+          <p style="margin:0 0 12px;color:#fcee21;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Evento</p>
           <h2 style="margin:0 0 12px;color:#fff;font-size:18px;">${eventName}</h2>
           <p style="margin:4px 0;color:#888;font-size:13px;">📅 ${formatDate(eventDate)}</p>
           <p style="margin:4px 0;color:#888;font-size:13px;">📍 ${eventVenue}</p>
           <p style="margin:4px 0;color:#888;font-size:13px;">🎫 ${ticketTypeName} × ${quantity}</p>
         </div>
 
-        <p style="margin:0 0 12px;color:#a78bfa;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Tus tickets</p>
+        <p style="margin:0 0 12px;color:#fcee21;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Tus tickets</p>
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#1a1a1a;border-radius:10px;border:1px solid #272727;margin-bottom:24px;">
           <thead><tr style="background:#1f1f1f;">
             <th style="padding:8px 12px;text-align:left;color:#666;font-size:11px;">#</th>
@@ -98,12 +98,12 @@ export async function sendTicketEmail(params: SendTicketEmailParams): Promise<vo
             </tr>
             <tr>
               <td style="color:#888;font-size:13px;padding-top:8px;">Total pagado</td>
-              <td style="color:#a78bfa;font-size:16px;font-weight:700;text-align:right;padding-top:8px;">${totalAmount === 0 ? "Gratis" : formatPrice(totalAmount)}</td>
+              <td style="color:#fcee21;font-size:16px;font-weight:700;text-align:right;padding-top:8px;">${totalAmount === 0 ? "Gratis" : formatPrice(totalAmount)}</td>
             </tr>
           </table>
         </div>
 
-        <a href="https://klubb.app/dashboard" style="display:block;background:#6d28d9;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:10px;font-size:15px;font-weight:600;margin-bottom:20px;">
+        <a href="https://klubb.app/dashboard" style="display:block;background:#fcee21;color:#000;text-decoration:none;text-align:center;padding:14px;border-radius:10px;font-size:15px;font-weight:700;margin-bottom:20px;">
           Ver mis tickets →
         </a>
         <p style="margin:0;color:#555;font-size:12px;text-align:center;">Presenta el código QR en la entrada. Los tickets son de un solo uso.</p>

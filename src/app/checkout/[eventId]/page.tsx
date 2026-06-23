@@ -75,6 +75,10 @@ function CheckoutInner() {
 
   const handleConfirm = async () => {
     if (!selectedType || !event || !user) return;
+    if (selectedType.price > 0) {
+      setError("Los pagos están temporalmente deshabilitados. Las entradas gratuitas siguen disponibles.");
+      return;
+    }
     if (!holderName.trim() || !holderEmail.trim()) {
       setError("Nombre y email son obligatorios.");
       return;
@@ -82,6 +86,9 @@ function CheckoutInner() {
 
     setError(null);
     setProcessing(true);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
       const idToken = await auth.currentUser?.getIdToken();
@@ -100,6 +107,7 @@ function CheckoutInner() {
           holderName: holderName.trim(),
           holderEmail: holderEmail.trim(),
         }),
+        signal: controller.signal,
       });
 
       const result = await res.json();
@@ -111,8 +119,13 @@ function CheckoutInner() {
         setError(result.error ?? "Error al procesar la solicitud.");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado.");
+      if (err instanceof Error && err.name === "AbortError") {
+        setError("La solicitud tardó demasiado. Verifica tu conexión y vuelve a intentar.");
+      } else {
+        setError(err instanceof Error ? err.message : "Error inesperado.");
+      }
     } finally {
+      clearTimeout(timeout);
       setProcessing(false);
     }
   };

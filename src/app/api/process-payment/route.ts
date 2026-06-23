@@ -55,124 +55,156 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-
-    // ── Evento ─────────────────────────────────────────────────────────
-    const eventRef = adminDb.collection("events").doc(eventId);
-    const eventSnap = await eventRef.get();
-
-    if (!eventSnap.exists) {
+    if (!holderName?.trim() || !holderEmail?.trim()) {
       return NextResponse.json(
-        { error: "Evento no encontrado." },
-        { status: 404 }
-      );
-    }
-
-    const eventData = eventSnap.data()!;
-
-    if (!eventData.published) {
-      return NextResponse.json(
-        { error: "El evento no está publicado." },
+        { error: "Nombre y email del asistente son obligatorios." },
         { status: 400 }
       );
     }
 
-    // ── Tipo de ticket ─────────────────────────────────────────────────
-    const ticketTypes: TicketType[] = eventData.ticketTypes ?? [];
-    const ticketType = ticketTypes.find((t) => t.id === ticketTypeId);
-
-    if (!ticketType) {
-      return NextResponse.json(
-        { error: "Tipo de ticket no encontrado." },
-        { status: 404 }
-      );
-    }
-
-    // ── Capacidad ──────────────────────────────────────────────────────
-    const sold = ticketType.sold ?? 0;
-    if (ticketType.capacity > 0 && sold + quantity > ticketType.capacity) {
-      return NextResponse.json(
-        { error: "No hay suficientes tickets disponibles." },
-        { status: 409 }
-      );
-    }
-
-    const orderId = `ORD-${Date.now()}-${uid.slice(0, 6)}`;
-
-    // ── JWT secret ─────────────────────────────────────────────────────
+    // ── JWT secret — fail fast ─────────────────────────────────────────
     const jwtSecret = process.env.JWT_SECRET;
     if (!jwtSecret) {
+      console.error("FATAL: JWT_SECRET no configurado");
       return NextResponse.json(
-        { error: "JWT_SECRET no configurado." },
+        { error: "Configuración del servidor incompleta." },
         { status: 500 }
       );
     }
 
-    // ── Crear tickets en Firestore ─────────────────────────────────────
-    const ticketIds: string[] = [];
-    const batch = adminDb.batch();
+    const orderId = `ORD-${Date.now()}-${uid.slice(0, 6)}`;
+    const eventRef = adminDb.collection("events").doc(eventId);
 
-    for (let i = 0; i < quantity; i++) {
-      const ticketRef = adminDb.collection("tickets").doc();
-      const ticketId = ticketRef.id;
+    // Pre-generate ticket document refs so we know IDs before the transaction
+    const ticketRefs = Array.from({ length: quantity }, () =>
+      adminDb.collection("tickets").doc()
+    );
 
-      const signature = jwt.sign(
-        {
-          ticketId,
-          eventId,
-          userId: uid,
-          ticketTypeId,
-          orderId,
-          issuedAt: Date.now(),
-        },
-        jwtSecret,
-        { expiresIn: "365d", issuer: "klubb" }
-      );
+    // ── Atomic transaction: check capacity + create tickets ───────────
+    let ticketTypeSnapshot: TicketType | null = null;
+    let eventNameSnapshot = "";
+    let eventDateSnapshot: unknown = null;
+    let eventVenueSnapshot = "";
 
-      batch.set(ticketRef, {
-        eventId,
-        userId: uid,
-        ticketType,
-        price: ticketType.price,
-        used: false,
-        signature,
-        issuedAt: FieldValue.serverTimestamp(),
-        orderId,
-        eventName: eventData.name,
-        eventDate: eventData.date,
-        eventVenue: eventData.venue,
-        holderName,
-        holderEmail,
+    try {
+      await adminDb.runTransaction(async (t) => {
+        const eventSnap = await t.get(eventRef);
+
+        if (!eventSnap.exists) {
+          throw new Error("Evento no encontrado.");
+        }
+
+        const eventData = eventSnap.data()!;
+
+        if (!eventData.published) {
+          throw new Error("El evento no está publicado.");
+        }
+
+        const ticketTypes: TicketType[] = eventData.ticketTypes ?? [];
+        const ticketType = ticketTypes.find((t) => t.id === ticketTypeId);
+
+        if (!ticketType) {
+          throw new Error("Tipo de ticket no encontrado.");
+        }
+
+        // Paid checkout is intentionally disabled until the payment provider
+        // confirms charges server-side. Never issue a paid ticket for free.
+        if (ticketType.price > 0) {
+          throw new Error("Los pagos están temporalmente deshabilitados.");
+        }
+
+        const sold = ticketType.sold ?? 0;
+        if (ticketType.capacity > 0 && sold + quantity > ticketType.capacity) {
+          throw new Error("No hay suficientes tickets disponibles.");
+        }
+
+        // Capture data for use after transaction
+        ticketTypeSnapshot = ticketType;
+        eventNameSnapshot = eventData.name;
+        eventDateSnapshot = eventData.date;
+        eventVenueSnapshot = eventData.venue;
+
+        // Create ticket documents inside the transaction
+        for (const ticketRef of ticketRefs) {
+          const signature = jwt.sign(
+            {
+              ticketId: ticketRef.id,
+              eventId,
+              userId: uid,
+              ticketTypeId,
+              orderId,
+              issuedAt: Date.now(),
+            },
+            jwtSecret,
+            { expiresIn: "365d", issuer: "klubb" }
+          );
+
+          t.set(ticketRef, {
+            eventId,
+            userId: uid,
+            ticketType,
+            price: ticketType.price,
+            used: false,
+            signature,
+            issuedAt: FieldValue.serverTimestamp(),
+            orderId,
+            eventName: eventData.name,
+            eventDate: eventData.date,
+            eventVenue: eventData.venue,
+            holderName: holderName.trim(),
+            holderEmail: holderEmail.trim(),
+          });
+        }
+
+        // Atomically update sold count
+        t.update(eventRef, {
+          ticketTypes: ticketTypes.map((tt) =>
+            tt.id === ticketTypeId
+              ? { ...tt, sold: (tt.sold ?? 0) + quantity }
+              : tt
+          ),
+        });
       });
-
-      ticketIds.push(ticketId);
+    } catch (txErr: unknown) {
+      const msg = txErr instanceof Error ? txErr.message : "Error interno.";
+      const knownErrors = [
+        "Evento no encontrado.",
+        "El evento no está publicado.",
+        "Tipo de ticket no encontrado.",
+        "No hay suficientes tickets disponibles.",
+      ];
+      const status = msg === "Los pagos están temporalmente deshabilitados."
+        ? 503
+        : knownErrors.includes(msg)
+          ? 409
+          : 500;
+      return NextResponse.json({ error: msg }, { status });
     }
 
-    // Actualizar contador de vendidos
-    batch.update(eventRef, {
-      ticketTypes: ticketTypes.map((t) =>
-        t.id === ticketTypeId ? { ...t, sold: (t.sold ?? 0) + quantity } : t
-      ),
-    });
+    const ticketIds = ticketRefs.map((r) => r.id);
 
-    await batch.commit();
-
-    // ── Email (no bloquea la respuesta) ────────────────────────────────
-    const eventDate = eventData.date?.toDate
-      ? eventData.date.toDate()
-      : new Date(eventData.date._seconds * 1000);
+    // ── Email (non-blocking — failure doesn't cancel the order) ────────
+    const eventDate =
+      eventDateSnapshot && typeof (eventDateSnapshot as { toDate?: () => Date }).toDate === "function"
+        ? (eventDateSnapshot as { toDate: () => Date }).toDate()
+        : new Date(
+            ((eventDateSnapshot as { _seconds?: number })._seconds ?? 0) * 1000
+          );
 
     sendTicketEmail({
-      to: holderEmail,
-      holderName,
-      eventName: eventData.name,
+      to: holderEmail.trim(),
+      holderName: holderName.trim(),
+      eventName: eventNameSnapshot,
       eventDate,
-      eventVenue: eventData.venue,
-      ticketTypeName: ticketType.name,
+      eventVenue: eventVenueSnapshot,
+      ticketTypeName: ticketTypeSnapshot!.name,
       quantity,
-      totalAmount: ticketType.price * quantity,
+      totalAmount: ticketTypeSnapshot!.price * quantity,
       orderId,
       ticketIds,
-    }).catch((err) => console.error("Email error:", err));
+    }).catch((err) =>
+      console.error(`Email error for order ${orderId}:`, err)
+    );
 
     return NextResponse.json({ success: true, ticketIds, orderId });
   } catch (err: unknown) {

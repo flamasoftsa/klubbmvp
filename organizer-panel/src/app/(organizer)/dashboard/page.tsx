@@ -139,7 +139,7 @@ export default function OrganizerDashboard() {
       {/* ── Header ────────────────────────────────────────── */}
       <div>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Resumen general
+          {"// Resumen general"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">
           Hola, {displayName}

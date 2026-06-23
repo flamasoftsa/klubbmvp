@@ -51,22 +51,6 @@ export interface Ticket {
   holderEmail?: string;
 }
 
-export interface ProcessPaymentPayload {
-  kushkiToken: string;
-  eventId: string;
-  ticketTypeId: string;
-  quantity: number;
-  holderName: string;
-  holderEmail: string;
-}
-
-export interface ProcessPaymentResult {
-  success: boolean;
-  ticketIds: string[];
-  orderId: string;
-  message: string;
-}
-
 export interface GenerateTicketPDFPayload {
   ticketId: string;
 }

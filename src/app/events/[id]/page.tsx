@@ -74,8 +74,17 @@ export default function EventDetailPage() {
     );
   }
 
-  const eventDate = event.date.toDate();
-  const isUpcoming = eventDate > new Date();
+  let isUpcoming = true;
+  try {
+    const eventDate = event.date.toDate();
+    isUpcoming = eventDate > new Date();
+  } catch {
+    // Malformed timestamp — treat as upcoming to allow purchase
+  }
+  const selectedAvail = selectedType?.capacity
+    ? Math.max(0, selectedType.capacity - (selectedType.sold ?? 0))
+    : null;
+  const maxQty = selectedAvail !== null ? Math.min(10, selectedAvail) : 10;
   const total = selectedType ? selectedType.price * quantity : 0;
 
   return (
@@ -170,35 +179,42 @@ export default function EventDetailPage() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-4">
                   Tipo de acceso
                 </p>
-                {event.ticketTypes.map((tt) => (
-                  <button
-                    key={tt.id}
-                    type="button"
-                    onClick={() => setSelectedType(tt)}
-                    className={`w-full text-left p-5 rounded-2xl border-2 transition-all duration-300 ${
-                      selectedType?.id === tt.id
-                        ? "border-[#fcee21] bg-[#fcee21]/5"
-                        : "border-white/10 bg-white/5 hover:border-white/30"
-                    }`}
-                  >
-                    <div className="flex justify-between items-start">
-                      <span className="font-black uppercase tracking-wider text-white">
-                        {tt.name}
-                      </span>
-                      <span className="font-bold text-[#fcee21]">
-                        {tt.price === 0 ? "Gratis" : formatPrice(tt.price)}
-                      </span>
-                    </div>
-                    {tt.description && (
-                      <p className="mt-1 text-xs text-white/40">{tt.description}</p>
-                    )}
-                    {tt.capacity > 0 && (
-                      <p className="mt-1 text-[10px] text-white/25">
-                        {Math.max(0, tt.capacity - (tt.sold ?? 0))} disponibles
-                      </p>
-                    )}
-                  </button>
-                ))}
+                {event.ticketTypes.map((tt) => {
+                  const avail = tt.capacity > 0 ? Math.max(0, tt.capacity - (tt.sold ?? 0)) : null;
+                  const soldOut = avail !== null && avail === 0;
+                  return (
+                    <button
+                      key={tt.id}
+                      type="button"
+                      onClick={() => !soldOut && setSelectedType(tt)}
+                      disabled={soldOut}
+                      className={`w-full text-left p-5 rounded-2xl border-2 transition-all duration-300 ${
+                        selectedType?.id === tt.id
+                          ? "border-[#fcee21] bg-[#fcee21]/5"
+                          : soldOut
+                          ? "border-white/5 bg-white/[0.02] opacity-40 cursor-not-allowed"
+                          : "border-white/10 bg-white/5 hover:border-white/30"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <span className="font-black uppercase tracking-wider text-white">
+                          {tt.name}
+                        </span>
+                        <span className="font-bold text-[#fcee21]">
+                          {tt.price === 0 ? "Gratis" : formatPrice(tt.price)}
+                        </span>
+                      </div>
+                      {tt.description && (
+                        <p className="mt-1 text-xs text-white/40">{tt.description}</p>
+                      )}
+                      {avail !== null && (
+                        <p className="mt-1 text-[10px] text-white/25 uppercase tracking-wider">
+                          {soldOut ? "Agotado" : `${avail} disponibles`}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Quantity + CTA */}
@@ -227,8 +243,8 @@ export default function EventDetailPage() {
                       {quantity}
                     </span>
                     <button
-                      onClick={() => setQuantity((q) => Math.min(10, q + 1))}
-                      disabled={quantity >= 10}
+                      onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                      disabled={quantity >= maxQty}
                       className="w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors disabled:opacity-30"
                     >
                       +

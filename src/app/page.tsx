@@ -42,7 +42,7 @@ function HeroCarousel({ events }: { events: KlubbEvent[] }) {
         </div>
         <div className="text-center z-10">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/20">
-            Lorem ipsum dolor sit amet
+            Próximos eventos disponibles pronto
           </p>
         </div>
       </section>

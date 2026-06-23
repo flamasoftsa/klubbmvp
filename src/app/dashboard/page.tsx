@@ -99,7 +99,7 @@ function TicketCard({ ticket }: { ticket: TicketType }) {
               <h3 className="font-bold text-white text-lg leading-tight">
                 {ticket.eventName || "Evento"}
               </h3>
-              <p className="text-sm text-violet-400 font-medium mt-0.5">
+              <p className="text-sm text-[#fcee21] font-medium mt-0.5">
                 {ticket.ticketType?.name}
               </p>
             </div>
@@ -119,13 +119,13 @@ function TicketCard({ ticket }: { ticket: TicketType }) {
           <div className="flex flex-col gap-1.5 text-sm text-white/50 mb-4">
             {ticket.eventDate && (
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-violet-500" />
+                <Calendar className="h-4 w-4 text-[#fcee21]" />
                 <span>{formatEventDate(ticket.eventDate)}</span>
               </div>
             )}
             {ticket.eventVenue && (
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-violet-500" />
+                <MapPin className="h-4 w-4 text-[#fcee21]" />
                 <span>{ticket.eventVenue}</span>
               </div>
             )}
@@ -202,7 +202,7 @@ export default function DashboardPage() {
   if (authLoading || (!user && !authLoading)) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#fcee21]" />
       </div>
     );
   }
@@ -228,7 +228,7 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#fcee21]" />
         </div>
       ) : error ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">

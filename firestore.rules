@@ -3,7 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -17,26 +16,45 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Events: anyone can read published events; only admins can write
+    function isOrganizer() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'organizer';
+    }
+
+    // Events: published events are public; organizers can read their own; only admins write
     match /events/{eventId} {
-      allow read: if resource.data.published == true || isAdmin();
+      allow read: if resource.data.published == true
+        || isAdmin()
+        || (isOrganizer() && resource.data.organizerId == request.auth.uid);
       allow create, update, delete: if isAdmin();
     }
 
-    // Users: users can read/update their own doc; admins can read all
+    // Users: clients may create only a normal account and may update only
+    // non-privileged profile fields. Privileged fields are server-managed.
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isAuthenticated() && request.auth.uid == userId;
-      allow update: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'email', 'displayName', 'role', 'wishlist', 'createdAt'
+        ])
+        && request.resource.data.role == 'user'
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if isAdmin()
+        || (isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'wishlist']));
       allow delete: if isAdmin();
     }
 
-    // Tickets: users can read their own tickets; only Cloud Functions (admin SDK) can write
+    // Tickets: users see their own; admins see all; organizers see tickets for their events
     match /tickets/{ticketId} {
       allow read: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid || isAdmin()
+        resource.data.userId == request.auth.uid
+        || isAdmin()
+        || (isOrganizer() &&
+            get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.organizerId == request.auth.uid)
       );
-      // Writes only via Admin SDK (Cloud Functions) - deny client writes
+      // Writes only via Admin SDK (API routes) — deny client writes
       allow write: if false;
     }
   }
