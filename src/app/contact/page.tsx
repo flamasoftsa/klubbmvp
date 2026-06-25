@@ -21,7 +21,7 @@ export default function ContactPage() {
 
         {/* Header */}
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-4">
-          // Trabaja con nosotros
+          {"// Trabaja con nosotros"}
         </p>
         <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.85] text-white mb-4">
           Sé Parte<br />

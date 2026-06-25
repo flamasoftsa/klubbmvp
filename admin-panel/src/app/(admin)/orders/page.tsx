@@ -42,7 +42,7 @@ export default function AdminOrdersPage() {
       {/* ── Header ────────────────────────────────────────── */}
       <div>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Registro de ventas
+          {"// Registro de ventas"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">Ventas</h1>
       </div>

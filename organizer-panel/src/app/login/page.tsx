@@ -19,11 +19,13 @@ export default function OrganizerLoginPage() {
     if (!loading && user && canOrganize) {
       router.replace("/dashboard");
     }
-    // If user is logged in but not organizer/admin, show error after auth resolves
-    if (!loading && user && !canOrganize && klubbUser) {
-      setError("Credenciales incorrectas o sin permisos de organizador.");
-    }
-  }, [user, canOrganize, loading, klubbUser, router]);
+  }, [user, canOrganize, loading, router]);
+
+  const displayError = error ?? (
+    !loading && user && !canOrganize && klubbUser
+      ? "Credenciales incorrectas o sin permisos de organizador."
+      : null
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,10 +72,10 @@ export default function OrganizerLoginPage() {
           Acceso exclusivo para organizadores de KLUBB.
         </p>
 
-        {error && (
+        {displayError && (
           <div className="flex items-center gap-3 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-xs text-red-400 mb-6">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            {error}
+            {displayError}
           </div>
         )}
 

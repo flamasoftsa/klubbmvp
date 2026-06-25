@@ -46,7 +46,7 @@ export default function AdminEventsPage() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-            // Gestión de eventos
+            {"// Gestión de eventos"}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight text-white">Eventos</h1>
           <p className="mt-1.5 text-xs text-white/30 uppercase tracking-wider">

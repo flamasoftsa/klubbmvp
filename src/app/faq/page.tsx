@@ -60,7 +60,7 @@ export default function FAQPage() {
       <div className="max-w-3xl mx-auto px-6">
         {/* Header */}
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-4">
-          // FAQ
+          {"// FAQ"}
         </p>
         <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.85] text-white mb-4">
           Preguntas<br />

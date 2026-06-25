@@ -79,7 +79,7 @@ export default function AdminDashboard() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-            // Resumen general
+            {"// Resumen general"}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight text-white">Dashboard</h1>
         </div>

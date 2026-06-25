@@ -138,7 +138,7 @@ export default function UsersPage() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-            // Gestión de usuarios
+            {"// Gestión de usuarios"}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight text-white">Usuarios</h1>
           <p className="mt-1.5 text-xs text-white/30">

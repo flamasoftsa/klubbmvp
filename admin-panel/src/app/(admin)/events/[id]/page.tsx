@@ -59,7 +59,7 @@ export default function EditEventPage() {
           Volver a eventos
         </Link>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Editar evento
+          {"// Editar evento"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">{event.name}</h1>
         <p className="mt-1.5 text-xs text-white/30">

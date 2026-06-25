@@ -44,17 +44,17 @@ function CheckoutInner() {
   const [orderTicketIds, setOrderTicketIds] = useState<string[]>([]);
 
   // Attendee form
-  const [holderName, setHolderName] = useState(klubbUser?.displayName || "");
-  const [holderEmail, setHolderEmail] = useState(user?.email || "");
+  const [holderNameInput, setHolderNameInput] = useState<string | null>(null);
+  const [holderEmailInput, setHolderEmailInput] = useState<string | null>(null);
   const [holderIdDoc, setHolderIdDoc] = useState("");
+  const holderName = holderNameInput ?? klubbUser?.displayName ?? "";
+  const holderEmail = holderEmailInput ?? user?.email ?? "";
 
   useEffect(() => {
     if (!user) {
       router.push(`/auth/login?redirect=/checkout/${eventId}`);
       return;
     }
-    setHolderName(klubbUser?.displayName || "");
-    setHolderEmail(user.email || "");
   }, [user, klubbUser, eventId, router]);
 
   useEffect(() => {
@@ -162,7 +162,7 @@ function CheckoutInner() {
             </div>
           </div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-3">
-            // Confirmado
+            {"// Confirmado"}
           </p>
           <h2 className="text-3xl font-black uppercase tracking-tight text-white mb-3">
             ¡Tickets listos!
@@ -328,7 +328,7 @@ function CheckoutInner() {
                       <input
                         type="text"
                         value={holderName}
-                        onChange={(e) => setHolderName(e.target.value)}
+                        onChange={(e) => setHolderNameInput(e.target.value)}
                         placeholder="Juan Pérez"
                         className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-[#fcee21] transition-colors"
                       />
@@ -341,7 +341,7 @@ function CheckoutInner() {
                       <input
                         type="email"
                         value={holderEmail}
-                        onChange={(e) => setHolderEmail(e.target.value)}
+                        onChange={(e) => setHolderEmailInput(e.target.value)}
                         placeholder="juan@email.com"
                         className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-[#fcee21] transition-colors"
                       />

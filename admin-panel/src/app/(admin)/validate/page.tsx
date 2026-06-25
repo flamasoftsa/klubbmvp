@@ -114,7 +114,7 @@ export default function ValidatePage() {
       {/* ── Header ────────────────────────────────────────── */}
       <div>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Validación de entradas
+          {"// Validación de entradas"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">Validar Ticket</h1>
         <p className="mt-1.5 text-xs text-white/30 max-w-md">

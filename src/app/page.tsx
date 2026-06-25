@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { Search, Loader2, Slash, ArrowRight, ArrowLeft, ChevronRight } from "lucide-react";
 import EventCard from "@/components/EventCard";
@@ -127,7 +127,6 @@ function HeroCarousel({ events }: { events: KlubbEvent[] }) {
 // ── Home ─────────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const [events, setEvents] = useState<KlubbEvent[]>([]);
-  const [filtered, setFiltered] = useState<KlubbEvent[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCity, setSelectedCity] = useState("Todos");
   const [displayLimit, setDisplayLimit] = useState(6);
@@ -138,7 +137,6 @@ export default function HomePage() {
     getEvents()
       .then((data) => {
         setEvents(data);
-        setFiltered(data);
       })
       .catch(() => setError("Error al cargar los eventos."))
       .finally(() => setLoading(false));
@@ -153,7 +151,7 @@ export default function HomePage() {
     })
   )).filter(Boolean).sort()];
 
-  useEffect(() => {
+  const filtered = useMemo(() => {
     let result = events;
     if (search) {
       const q = search.toLowerCase();
@@ -162,8 +160,7 @@ export default function HomePage() {
     if (selectedCity !== "Todos") {
       result = result.filter((e) => e.venue.toLowerCase().includes(selectedCity.toLowerCase()));
     }
-    setFiltered(result);
-    setDisplayLimit(6);
+    return result;
   }, [search, selectedCity, events]);
 
   const displayedEvents = filtered.slice(0, displayLimit);
@@ -203,7 +200,10 @@ export default function HomePage() {
                 type="text"
                 placeholder="Buscar evento..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setDisplayLimit(6);
+                }}
                 className="bg-transparent border-none outline-none text-white placeholder-white/30 text-xs font-semibold tracking-[0.15em] uppercase flex-grow"
               />
             </div>
@@ -214,7 +214,10 @@ export default function HomePage() {
                 {cities.map((city) => (
                   <button
                     key={city}
-                    onClick={() => setSelectedCity(city)}
+                    onClick={() => {
+                      setSelectedCity(city);
+                      setDisplayLimit(6);
+                    }}
                     className={`text-[10px] font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full border transition-all duration-300 ${
                       selectedCity === city
                         ? "bg-[#fcee21] text-black border-[#fcee21]"
