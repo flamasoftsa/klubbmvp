@@ -103,15 +103,26 @@ export default function Navbar() {
                     <Ticket className="h-3.5 w-3.5" />
                     Mis Tickets
                   </Link>
-                  {(klubbUser?.role === "organizer" || isAdmin) && (
+                  {klubbUser?.role === "organizer" && (
                     <a
-                      href="http://localhost:3002"
+                      href={process.env.NEXT_PUBLIC_ORGANIZER_PANEL_URL || "http://localhost:3002"}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-white/60 hover:text-[#fcee21] transition-colors"
                     >
                       <BarChart2 className="h-3.5 w-3.5" />
                       Mi Panel
+                    </a>
+                  )}
+                  {isAdmin && (
+                    <a
+                      href={process.env.NEXT_PUBLIC_ADMIN_PANEL_URL || "http://localhost:3001"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-white/60 hover:text-[#fcee21] transition-colors"
+                    >
+                      <BarChart2 className="h-3.5 w-3.5" />
+                      Admin
                     </a>
                   )}
                   <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/40">

@@ -17,7 +17,7 @@ export default function NewEventPage() {
           Volver a eventos
         </Link>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Nuevo evento
+          {"// Nuevo evento"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">Crear Evento</h1>
         <p className="mt-1.5 text-xs text-white/30 max-w-md">

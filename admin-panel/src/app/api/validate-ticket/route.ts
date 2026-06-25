@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 import * as jwt from "jsonwebtoken";
 
 interface JwtPayload {
@@ -100,11 +101,30 @@ export async function PATCH(req: NextRequest) {
     const { ticketId } = await req.json();
     if (!ticketId) return NextResponse.json({ error: "ticketId requerido." }, { status: 400 });
 
-    await adminDb.collection("tickets").doc(ticketId).update({ used: true });
+    const ticketRef = adminDb.collection("tickets").doc(ticketId);
+    await adminDb.runTransaction(async (transaction) => {
+      const ticketSnap = await transaction.get(ticketRef);
+      if (!ticketSnap.exists) throw new Error("Ticket no encontrado.");
+      if (ticketSnap.data()?.used) throw new Error("Ya fue utilizado.");
+
+      transaction.update(ticketRef, {
+        used: true,
+        usedAt: FieldValue.serverTimestamp(),
+        usedBy: uid,
+      });
+    });
 
     return NextResponse.json({ success: true, message: "Ticket marcado como utilizado." });
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("validate-ticket PATCH error:", err);
-    return NextResponse.json({ error: "Error interno." }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Error interno.";
+    const statuses: Record<string, number> = {
+      "Ticket no encontrado.": 404,
+      "Ya fue utilizado.": 409,
+    };
+    return NextResponse.json(
+      { error: statuses[message] ? message : "Error interno." },
+      { status: statuses[message] ?? 500 }
+    );
   }
 }

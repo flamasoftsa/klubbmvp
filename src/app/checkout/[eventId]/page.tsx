@@ -44,17 +44,17 @@ function CheckoutInner() {
   const [orderTicketIds, setOrderTicketIds] = useState<string[]>([]);
 
   // Attendee form
-  const [holderName, setHolderName] = useState(klubbUser?.displayName || "");
-  const [holderEmail, setHolderEmail] = useState(user?.email || "");
+  const [holderNameInput, setHolderNameInput] = useState<string | null>(null);
+  const [holderEmailInput, setHolderEmailInput] = useState<string | null>(null);
   const [holderIdDoc, setHolderIdDoc] = useState("");
+  const holderName = holderNameInput ?? klubbUser?.displayName ?? "";
+  const holderEmail = holderEmailInput ?? user?.email ?? "";
 
   useEffect(() => {
     if (!user) {
       router.push(`/auth/login?redirect=/checkout/${eventId}`);
       return;
     }
-    setHolderName(klubbUser?.displayName || "");
-    setHolderEmail(user.email || "");
   }, [user, klubbUser, eventId, router]);
 
   useEffect(() => {
@@ -75,6 +75,10 @@ function CheckoutInner() {
 
   const handleConfirm = async () => {
     if (!selectedType || !event || !user) return;
+    if (selectedType.price > 0) {
+      setError("Los pagos están temporalmente deshabilitados. Las entradas gratuitas siguen disponibles.");
+      return;
+    }
     if (!holderName.trim() || !holderEmail.trim()) {
       setError("Nombre y email son obligatorios.");
       return;
@@ -82,6 +86,9 @@ function CheckoutInner() {
 
     setError(null);
     setProcessing(true);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
       const idToken = await auth.currentUser?.getIdToken();
@@ -100,6 +107,7 @@ function CheckoutInner() {
           holderName: holderName.trim(),
           holderEmail: holderEmail.trim(),
         }),
+        signal: controller.signal,
       });
 
       const result = await res.json();
@@ -111,8 +119,13 @@ function CheckoutInner() {
         setError(result.error ?? "Error al procesar la solicitud.");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado.");
+      if (err instanceof Error && err.name === "AbortError") {
+        setError("La solicitud tardó demasiado. Verifica tu conexión y vuelve a intentar.");
+      } else {
+        setError(err instanceof Error ? err.message : "Error inesperado.");
+      }
     } finally {
+      clearTimeout(timeout);
       setProcessing(false);
     }
   };
@@ -149,7 +162,7 @@ function CheckoutInner() {
             </div>
           </div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-3">
-            // Confirmado
+            {"// Confirmado"}
           </p>
           <h2 className="text-3xl font-black uppercase tracking-tight text-white mb-3">
             ¡Tickets listos!
@@ -315,7 +328,7 @@ function CheckoutInner() {
                       <input
                         type="text"
                         value={holderName}
-                        onChange={(e) => setHolderName(e.target.value)}
+                        onChange={(e) => setHolderNameInput(e.target.value)}
                         placeholder="Juan Pérez"
                         className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-[#fcee21] transition-colors"
                       />
@@ -328,7 +341,7 @@ function CheckoutInner() {
                       <input
                         type="email"
                         value={holderEmail}
-                        onChange={(e) => setHolderEmail(e.target.value)}
+                        onChange={(e) => setHolderEmailInput(e.target.value)}
                         placeholder="juan@email.com"
                         className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-[#fcee21] transition-colors"
                       />

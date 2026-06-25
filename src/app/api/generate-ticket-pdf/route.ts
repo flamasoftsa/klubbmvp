@@ -203,14 +203,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Verify JWT signature
+    // Verify JWT signature — always required
     const jwtSecret = process.env.JWT_SECRET;
-    if (jwtSecret) {
-      try {
-        jwt.verify(ticket.signature, jwtSecret);
-      } catch {
-        return NextResponse.json({ error: "Firma del ticket inválida." }, { status: 400 });
-      }
+    if (!jwtSecret) {
+      console.error("FATAL: JWT_SECRET no configurado");
+      return NextResponse.json({ error: "Configuración del servidor incompleta." }, { status: 500 });
+    }
+    try {
+      jwt.verify(ticket.signature, jwtSecret);
+    } catch {
+      return NextResponse.json({ error: "Firma del ticket inválida." }, { status: 400 });
     }
 
     // ── Generate PDF ───────────────────────────────────────────────────

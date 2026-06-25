@@ -84,7 +84,7 @@ export default function EventDetailPage() {
         const ticketsQ = query(
           collection(db, "tickets"),
           where("eventId", "==", id),
-          orderBy("createdAt", "desc")
+          orderBy("issuedAt", "desc")
         );
         const ticketsSnap = await getDocs(ticketsQ);
         const tix = ticketsSnap.docs.map(
@@ -99,7 +99,7 @@ export default function EventDetailPage() {
       }
     }
     fetchData();
-  }, [user, id]);
+  }, [user, id, klubbUser?.role]);
 
   if (loading) {
     return (
@@ -144,7 +144,7 @@ export default function EventDetailPage() {
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-              // Detalle de evento
+              {"// Detalle de evento"}
             </p>
             <h1 className="text-3xl font-black uppercase tracking-tight text-white">
               {event.name}

@@ -76,7 +76,7 @@ export default function OrganizerEventsPage() {
       {/* ── Header ────────────────────────────────────────── */}
       <div>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fcee21] mb-2">
-          // Mis eventos
+          {"// Mis eventos"}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight text-white">Eventos</h1>
         <p className="text-sm text-white/30 mt-1">

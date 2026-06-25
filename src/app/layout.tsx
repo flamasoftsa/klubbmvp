@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -32,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
-      <body className={`${montserrat.variable} font-sans min-h-screen bg-black text-white`}>
+    <html lang="es" data-scroll-behavior="smooth">
+      <body className="font-sans min-h-screen bg-black text-white">
         <AuthProvider>
           <Navbar />
           <main>{children}</main>
